@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo de Pedidos — Complejo de Canchas — ILM 7mo Informática 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:#0e1117; --bg2:#161b27; --bg3:#1e2536;
+  --border:rgba(255,255,255,.08); --border2:rgba(255,255,255,.14);
+  --txt:#e8edf8; --txt2:#8892aa; --txt3:#5a6480;
+  --accent:#4f7eff; --red:#e8394a; --amber:#e89a1c; --green:#1aad7c;
+  --mono:'JetBrains Mono',monospace;
+}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.6;}
+.deck{height:100vh;overflow:hidden;position:relative;}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .28s ease,transform .28s ease;transform:translateX(30px);overflow:hidden;}
+.slide.active{opacity:1;pointer-events:all;transform:translateX(0);}
+.slide.out-left{transform:translateX(-30px);opacity:0;pointer-events:none;}
+/* TOPBAR */
+.topbar{display:flex;align-items:center;gap:1rem;padding:.85rem 2.5rem;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0;}
+.tl{font-family:var(--mono);font-size:.64rem;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);}
+.tt{font-size:.82rem;font-weight:500;color:var(--txt2);}
+.tn{margin-left:auto;font-family:var(--mono);font-size:.7rem;color:var(--txt3);}
+/* BODY */
+.sb{flex:1;overflow-y:auto;padding:1.75rem 2.5rem 5rem;display:flex;flex-direction:column;gap:1.25rem;}
+.sb::-webkit-scrollbar{width:3px;}
+.sb::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:.6rem 2rem;background:rgba(14,17,23,.94);backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.06);}
+.nbtns{display:flex;gap:.4rem;}
+.nbtn{padding:.35rem .9rem;border-radius:4px;border:1px solid var(--border2);background:transparent;color:var(--txt2);font-family:var(--mono);font-size:.72rem;cursor:pointer;transition:all .15s;}
+.nbtn:hover{background:var(--bg3);color:var(--txt);}
+.nbtn:disabled{opacity:.3;cursor:default;}
+.pdots{display:flex;gap:5px;align-items:center;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border2);cursor:pointer;transition:all .2s;}
+.dot.active{background:var(--accent);transform:scale(1.5);}
+.plabel{font-family:var(--mono);font-size:.65rem;color:var(--txt3);}
+/* HINT */
+.hint{position:fixed;bottom:4.2rem;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:.6rem;color:var(--txt3);letter-spacing:.08em;pointer-events:none;transition:opacity 2s;}
+.hint.hidden{opacity:0;}
+/* COVER */
+.cover{justify-content:center;align-items:center;text-align:center;background:var(--bg);gap:0;padding:0;}
+.ci{display:flex;flex-direction:column;align-items:center;gap:1.75rem;padding:3rem;max-width:680px;}
+.cschool{font-family:var(--mono);font-size:.67rem;letter-spacing:.2em;text-transform:uppercase;color:var(--txt3);}
+.cdiv{width:36px;height:2px;background:var(--accent);}
+.cpre{font-size:.88rem;font-weight:300;color:var(--txt2);}
+.ch1{font-size:clamp(2.2rem,5vw,3.5rem);font-weight:700;line-height:1.1;}
+.ch1 em{font-style:normal;color:var(--accent);}
+.csub{font-size:.88rem;color:var(--txt2);max-width:420px;line-height:1.5;}
+.members{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center;}
+.chip{display:flex;align-items:center;gap:.45rem;padding:.3rem .75rem;border:1px solid var(--border2);border-radius:20px;font-size:.78rem;color:var(--txt2);background:var(--bg2);}
+.chipn{width:17px;height:17px;border-radius:50%;background:var(--accent);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:.58rem;font-weight:700;}
+.cdate{font-family:var(--mono);font-size:.72rem;color:var(--txt3);}
+/* SECTION HEADS */
+.sh{font-size:1.35rem;font-weight:700;color:var(--txt);line-height:1.2;}
+.ss{font-size:.84rem;color:var(--txt2);margin-top:.25rem;}
+/* CALLOUT */
+.ca{padding:.75rem 1.1rem;border-radius:6px;border-left:3px solid;font-size:.83rem;line-height:1.5;}
+.ci2{background:rgba(79,126,255,.07);border-color:var(--accent);color:var(--txt2);}
+.cw{background:rgba(232,154,28,.07);border-color:var(--amber);color:var(--txt2);}
+.co{background:rgba(26,173,124,.07);border-color:var(--green);color:var(--txt2);}
+.ce{background:rgba(232,57,74,.07);border-color:var(--red);color:var(--txt2);}
+.ca strong{color:var(--txt);}
+/* PROFILE */
+.pg2{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;}
+.pc{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:1.35rem;position:relative;overflow:hidden;}
+.pc::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;}
+.pca::before{background:var(--accent);}
+.pcb::before{background:var(--amber);}
+.pav{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;font-size:.8rem;margin-bottom:.8rem;}
+.ava{background:rgba(79,126,255,.15);color:var(--accent);}
+.avb{background:rgba(232,154,28,.15);color:var(--amber);}
+.pname{font-weight:600;font-size:.97rem;margin-bottom:.1rem;}
+.prole{font-family:var(--mono);font-size:.6rem;color:var(--txt3);margin-bottom:.9rem;letter-spacing:.08em;}
+.prows{display:flex;flex-direction:column;gap:.45rem;}
+.prow{display:flex;gap:.7rem;font-size:.8rem;}
+.pkey{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--txt3);min-width:80px;padding-top:.05rem;}
+.pval{color:var(--txt2);}
+.pquote{margin-top:.9rem;padding:.65rem .9rem;background:var(--bg3);border-left:2px solid var(--border2);font-size:.8rem;font-style:italic;color:var(--txt2);line-height:1.5;border-radius:0 4px 4px 0;}
+/* SYMPTOMS */
+.symlist{display:flex;flex-direction:column;gap:.6rem;}
+.sym{display:flex;gap:.9rem;align-items:flex-start;padding:.8rem 1.1rem;background:var(--bg2);border:1px solid var(--border);border-radius:6px;font-size:.85rem;color:var(--txt);line-height:1.4;}
+.syi{font-size:1.2rem;flex-shrink:0;margin-top:.05rem;}
+.sym span{color:var(--txt2);}
+/* TABLE */
+.tw{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:.81rem;}
+th{background:var(--bg3);padding:.65rem .95rem;text-align:left;font-family:var(--mono);font-size:.61rem;letter-spacing:.12em;text-transform:uppercase;color:var(--txt3);border-bottom:1px solid var(--border2);}
+td{padding:.7rem .95rem;border-bottom:1px solid var(--border);vertical-align:top;color:var(--txt2);line-height:1.5;}
+tr:hover td{background:rgba(255,255,255,.015);}
+td:first-child{color:var(--txt);}
+/* METRICS */
+.mg{display:grid;gap:1rem;}
+.mg3{grid-template-columns:repeat(3,1fr);}
+.mg4{grid-template-columns:repeat(4,1fr);}
+.mc{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:1.2rem 1.4rem;position:relative;overflow:hidden;}
+.mc::after{content:'';position:absolute;top:0;left:0;width:100%;height:2px;}
+.mcg::after{background:var(--green);}
+.mcr::after{background:var(--red);}
+.mca::after{background:var(--amber);}
+.mcb::after{background:var(--accent);}
+.mn2{font-size:2.1rem;font-weight:700;line-height:1;margin-bottom:.2rem;}
+.mu{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.65rem;}
+.ml2{font-weight:600;font-size:.86rem;margin-bottom:.2rem;}
+.ms{font-size:.76rem;color:var(--txt3);line-height:1.4;}
+/* RF */
+.rflist{display:flex;flex-direction:column;gap:.6rem;}
+.rf{display:grid;grid-template-columns:3.5rem 1fr auto;align-items:start;gap:.9rem;padding:.9rem 1.1rem;background:var(--bg2);border:1px solid var(--border);border-radius:6px;}
+.rfid{font-family:var(--mono);font-size:.68rem;font-weight:600;color:var(--accent);padding-top:.12rem;}
+.rft{font-weight:600;font-size:.88rem;margin-bottom:.18rem;}
+.rfd{font-size:.79rem;color:var(--txt2);line-height:1.4;}
+.badge{padding:.18rem .6rem;border-radius:3px;font-family:var(--mono);font-size:.58rem;letter-spacing:.07em;text-transform:uppercase;font-weight:600;white-space:nowrap;flex-shrink:0;}
+.balta{background:rgba(232,57,74,.15);color:#f87171;}
+.bmedia{background:rgba(232,154,28,.15);color:#fbbf24;}
+.bbaja{background:rgba(139,92,246,.15);color:#a78bfa;}
+.bnew{background:rgba(79,126,255,.12);border:1px solid rgba(79,126,255,.3);color:var(--accent);}
+/* RNF */
+.rnfgrid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
+.rnf{display:flex;gap:.85rem;padding:.8rem 1.05rem;background:var(--bg2);border:1px solid var(--border);border-radius:6px;}
+.rnfid{font-family:var(--mono);font-size:.6rem;color:var(--txt3);flex-shrink:0;padding-top:.18rem;}
+.rnft{font-size:.84rem;font-weight:600;margin-bottom:.12rem;}
+.rnfd{font-size:.77rem;color:var(--txt2);line-height:1.4;}
+.rtag{display:inline-block;margin-top:.35rem;padding:.1rem .5rem;border-radius:2px;font-family:var(--mono);font-size:.57rem;letter-spacing:.08em;text-transform:uppercase;}
+.thci{background:rgba(139,92,246,.1);color:#a78bfa;}
+.tplat{background:rgba(79,126,255,.1);color:var(--accent);}
+.tseg{background:rgba(232,57,74,.1);color:#f87171;}
+.tusab{background:rgba(26,173,124,.1);color:var(--green);}
+.tcon{background:rgba(232,154,28,.1);color:#fbbf24;}
+/* SCOPE */
+.scope2{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;}
+.sccol{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:1.1rem;}
+.scoh{font-family:var(--mono);font-size:.63rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:.75rem;display:flex;align-items:center;gap:.4rem;}
+.syes{color:var(--green);} .sno{color:var(--red);}
+.si{display:flex;gap:.55rem;align-items:baseline;padding:.3rem 0;border-bottom:1px solid var(--border);font-size:.81rem;color:var(--txt2);}
+.si:last-child{border:none;}
+.sdot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:.32rem;}
+.sdoty{background:var(--green);}
+.sdotn{background:var(--red);}
+/* OKR */
+.okrlist{display:flex;flex-direction:column;gap:.9rem;}
+.okr{background:var(--bg2);border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.okrh{padding:.8rem 1.1rem;background:var(--bg3);border-bottom:1px solid var(--border);font-weight:600;font-size:.88rem;}
+.okrkrs{padding:.5rem 1.1rem;display:flex;flex-direction:column;gap:.35rem;}
+.okrkr{display:flex;gap:.7rem;align-items:baseline;font-size:.8rem;color:var(--txt2);padding:.28rem 0;border-bottom:1px solid var(--border);}
+.okrkr:last-child{border:none;}
+.krl{font-family:var(--mono);font-size:.58rem;color:var(--accent);flex-shrink:0;}
+/* TEAM */
+.teamg{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;}
+.tc{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:1rem;}
+.tav2{width:30px;height:30px;border-radius:50%;background:var(--bg3);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.68rem;font-weight:600;color:var(--txt2);margin-bottom:.65rem;}
+.tname{font-weight:600;font-size:.86rem;margin-bottom:.12rem;}
+.trole{font-size:.72rem;color:var(--accent);margin-bottom:.35rem;font-family:var(--mono);}
+.ttask{font-size:.74rem;color:var(--txt2);line-height:1.5;}
+/* TIMELINE */
+.tl2{display:flex;flex-direction:column;gap:0;position:relative;}
+.tl2::before{content:'';position:absolute;left:4.2rem;top:0;bottom:0;width:1px;background:var(--border2);}
+.tli{display:grid;grid-template-columns:3.8rem 1.4rem 1fr;gap:.7rem;align-items:start;padding:.55rem 0;}
+.tlm{font-family:var(--mono);font-size:.67rem;text-align:right;color:var(--txt3);padding-top:.18rem;}
+.tldw{display:flex;justify-content:center;padding-top:.3rem;position:relative;z-index:1;}
+.tld{width:9px;height:9px;border-radius:50%;border:2px solid var(--bg);}
+.done{background:var(--green);}
+.act{background:var(--amber);box-shadow:0 0 0 3px rgba(232,154,28,.2);}
+.fut{background:var(--bg3);border-color:var(--border2);}
+.expo{background:var(--amber);}
+.tltag{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:.08rem;}
+.tltit{font-weight:600;font-size:.86rem;margin-bottom:.12rem;}
+.tldesc{font-size:.77rem;color:var(--txt2);line-height:1.4;}
+/* NEXT */
+.nextlist{display:flex;flex-direction:column;gap:.6rem;}
+.ni{display:flex;gap:.9rem;align-items:flex-start;padding:.9rem 1.1rem;background:var(--bg2);border:1px solid var(--border);border-radius:6px;}
+.nn{width:26px;height:26px;border-radius:50%;background:var(--bg3);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.72rem;font-weight:700;color:var(--accent);flex-shrink:0;}
+.ntit{font-weight:600;font-size:.88rem;margin-bottom:.22rem;}
+.ndesc{font-size:.8rem;color:var(--txt2);line-height:1.45;}
+/* HCI */
+.hcig{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;}
+.hcic{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:1rem;text-align:center;}
+.hciico{font-size:1.5rem;margin-bottom:.45rem;}
+.hcit{font-weight:600;font-size:.84rem;margin-bottom:.18rem;}
+.hciv{font-family:var(--mono);font-size:.7rem;color:var(--accent);margin-bottom:.25rem;}
+.hcin{font-size:.74rem;color:var(--txt2);line-height:1.4;}
+/* BUDGET */
+.bbox{background:var(--bg2);border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.br{display:flex;justify-content:space-between;align-items:center;padding:.6rem 1.15rem;border-bottom:1px solid var(--border);font-size:.82rem;}
+.bl{color:var(--txt2);}
+.bv{font-family:var(--mono);font-size:.8rem;color:var(--txt2);}
+.btot{background:var(--bg3);border-top:1px solid var(--border2);padding:.7rem 1.15rem;display:flex;justify-content:space-between;font-weight:700;font-size:.9rem;}
+/* VIABILIDAD especial */
+.viab-alert{background:rgba(232,57,74,.08);border:1px solid rgba(232,57,74,.25);border-radius:8px;padding:1.25rem 1.5rem;}
+.viab-ok{background:rgba(26,173,124,.08);border:1px solid rgba(26,173,124,.25);border-radius:8px;padding:1.25rem 1.5rem;}
+.viabrow{display:flex;gap:.9rem;align-items:flex-start;padding:.75rem 0;border-bottom:1px solid var(--border);}
+.viabrow:last-child{border:none;}
+.viabico{font-size:1.5rem;flex-shrink:0;}
+.viabq{font-size:.8rem;color:var(--txt3);margin-bottom:.25rem;}
+.viaba{font-weight:700;font-size:1.05rem;}
+.viabnote{font-size:.78rem;color:var(--txt2);line-height:1.4;margin-top:.2rem;}
+/* col2 */
+.col2{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- ══ 0. PORTADA ══ -->
+<div class="slide active cover" id="s0">
+  <div class="ci">
+    <p class="cschool">Instituto Leonardo Murialdo · 7mo Informática 2026</p>
+    <div class="cdiv"></div>
+    <p class="cpre">Segunda presentación de proyecto</p>
+    <h1 class="ch1">Módulo de<br><em>Pedidos</em></h1>
+    <p class="csub">Gestión de stock del kiosco — Complejo de canchas deportivas</p>
+    <div class="members">
+      <div class="chip"><span class="chipn">01</span>Sosa, Tomás</div>
+      <div class="chip"><span class="chipn">02</span>Gómez, Patricio</div>
+      <div class="chip"><span class="chipn">03</span>Urquijo, Lautaro</div>
+    </div>
+    <p class="cdate">Mayo 2026 · Instituto Leonardo Murialdo</p>
+  </div>
+</div>
+
+<!-- ══ 1. IDENTIFICACIÓN DEL PROBLEMA ══ -->
+<div class="slide" id="s1">
+  <div class="topbar">
+    <span class="tl">E01 — Identificación del problema</span>
+    <span class="tt">Caso de uso: Complejo de canchas deportivas con kiosco</span>
+    <span class="tn">01 / 10</span>
+  </div>
+  <div class="sb">
+
+    <div class="pc pca" style="max-width:100%">
+      <div class="pav ava">RF</div>
+      <p class="pname">Roberto Fernández</p>
+      <p class="prole">Dueño · Complejo de canchas deportivas + kiosco · 5–10 años al frente</p>
+      <div class="prows" style="display:grid;grid-template-columns:1fr 1fr;gap:.45rem .75rem">
+        <div class="prow"><span class="pkey">Equipo</span><span class="pval">3–5 personas (empleados manejan kiosco)</span></div>
+        <div class="prow"><span class="pkey">Dispositivo</span><span class="pval" style="color:var(--accent)">Celular smartphone → mobile-first</span></div>
+        <div class="prow"><span class="pkey">Preferencia</span><span class="pval">En el celular, lo tengo siempre a mano</span></div>
+        <div class="prow"><span class="pkey">Apps</span><span class="pval">Algún Excel</span></div>
+        <div class="prow"><span class="pkey">Sistema actual</span><span class="pval" style="color:var(--red)">Ninguno</span></div>
+        <div class="prow"><span class="pkey">WiFi</span><span class="pval">Estable</span></div>
+        <div class="prow"><span class="pkey">Tecnología</span><span class="pval" style="color:var(--green)">5/5 — muy cómodo</span></div>
+        <div class="prow"><span class="pkey">Usuarios</span><span class="pval">Más de una persona</span></div>
+      </div>
+      <p class="pquote">"Lo hacen los chicos que trabajan, estaría bueno tener un sistema." — sobre control de stock</p>
+    </div>
+
+    <p class="sh">Lo que nos dijo Roberto (síntomas)</p>
+    <div class="symlist">
+      <div class="sym"><span class="syi">⚽</span><div><strong>Negocio mixto: alquileres de canchas + kiosco</strong> <span>— el kiosco es el módulo con problema de stock. Las canchas tienen su propia lógica de ingreso.</span></div></div>
+      <div class="sym"><span class="syi">📦</span><div><strong>"Lo hacen los chicos que trabajan"</strong> <span>— el control de stock del kiosco recae en los empleados, sin sistema formal. Sin trazabilidad para el dueño.</span></div></div>
+      <div class="sym"><span class="syi">❌</span><div><strong>Más de 15 ventas perdidas por mes</strong> <span>— dato medible. El mayor volumen de todos los entrevistados. Línea de base del proyecto.</span></div></div>
+      <div class="sym"><span class="syi">⏱️</span><div><strong>Control de stock: 1 a 3 horas</strong> <span>— proceso manual con dificultad 5/5 en Escala Likert. El más difícil de los entrevistados.</span></div></div>
+      <div class="sym"><span class="syi">🔄</span><div><strong>"Carga automática"</strong> <span>— respuesta a P25. Lo primero que esperaría de un sistema: que los datos se carguen solos, sin intervención manual.</span></div></div>
+    </div>
+
+    <div class="ca ci2">
+      ✓ <strong>Técnica de relevamiento:</strong> Entrevista estructurada en formato Embudo + Sondeo (28 preguntas, bloques A–H). Datos cuantificados con Escala de Likert 1–5. Formulario versión 2, Mayo 2026. Usuario entrevistado físicamente antes de escribir una sola línea de código.
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ 2. DEL SÍNTOMA A LA CAUSA ══ -->
+<div class="slide" id="s2">
+  <div class="topbar">
+    <span class="tl">E01 — Análisis de la entrevista</span>
+    <span class="tt">Del síntoma a la causa real</span>
+    <span class="tn">02 / 10</span>
+  </div>
+  <div class="sb">
+
+    <div class="ca cw">
+      <strong>El error más común:</strong> construir una solución al síntoma en lugar de a la causa. Si el sistema solo avisa cuando el stock llega a cero, el problema de fondo no se resuelve.
+    </div>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>Síntoma (lo que dice Roberto)</th><th>Causa real</th><th>Solución técnica</th></tr></thead>
+        <tbody>
+          <tr><td>"Lo hacen los chicos que trabajan"</td><td>Sin sistema de registro: el stock solo lo controlan los empleados de memoria, sin trazabilidad para el dueño</td><td>RF01 — Registro de ventas con descuento automático de stock<br>RF02 — Vista de stock en tiempo real para el dueño</td></tr>
+          <tr><td>Más de 15 ventas perdidas / mes</td><td>Sin alerta de stock mínimo: cuando se queda sin producto, ya es tarde</td><td>RF03 — Alertas de stock mínimo configurables por producto</td></tr>
+          <tr><td>"La carga de datos manual" (P24)</td><td>Cargar productos, precios y cantidades a mano es el cuello de botella del sistema actual</td><td>RF04 — Alta de producto simplificada<br>RF05 — Carga automática desde proveedor (P25)</td></tr>
+          <tr><td>"Carga automática" (P25)</td><td>No hay integración entre lo que entra (compra) y lo que sale (venta): el stock nunca se actualiza solo</td><td>RF01 — Descuento automático al registrar venta<br>RF05 — Actualización automática al registrar compra</td></tr>
+          <tr><td>"Hay cosas que solo yo debo ver"</td><td>Sin separación de roles: empleados y dueño ven y modifican lo mismo</td><td>RF06 — Perfiles: dueño (acceso total) vs. empleado (solo ventas y stock)</td></tr>
+          <tr><td>"Carga de ingreso de canchas" (P9)</td><td>El negocio tiene dos módulos: kiosco (stock) + canchas (reservas). El empleado carga los ingresos de canchas por separado</td><td>RF07 — Módulo de ingreso/reserva de canchas (separado del kiosco)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ca co">
+      → <strong>La solución correcta ataca la causa raíz, no el síntoma visible.</strong> Esta tabla es la justificación técnica de cada RF. Si un RF no puede trazarse a una respuesta concreta de la entrevista, no tiene razón de existir.
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ 3. DATOS MEDIBLES ══ -->
+<div class="slide" id="s3">
+  <div class="topbar">
+    <span class="tl">E01 — Datos medibles</span>
+    <span class="tt">Línea de base y perfil de usuario</span>
+    <span class="tn">03 / 10</span>
+  </div>
+  <div class="sb">
+
+    <p class="sh">Datos medibles — Línea de base</p>
+    <p class="ss">Sin línea de base no hay forma de probar que el sistema funcionó al final del proyecto.</p>
+
+    <div class="mg mg4">
+      <div class="mc mcr">
+        <div class="mn2" style="color:var(--red)">&gt;15</div>
+        <div class="mu" style="color:var(--red)">ventas / mes</div>
+        <p class="ml2">Ventas perdidas</p>
+        <p class="ms">El mayor volumen de los entrevistados. → objetivo: 0–2 / mes</p>
+      </div>
+      <div class="mc mcr">
+        <div class="mn2" style="color:var(--red)">1–3 hs</div>
+        <div class="mu" style="color:var(--red)">por sesión</div>
+        <p class="ml2">Control de stock manual</p>
+        <p class="ms">→ objetivo: &lt;10 min</p>
+      </div>
+      <div class="mc mcr">
+        <div class="mn2" style="color:var(--red)">5/5</div>
+        <div class="mu" style="color:var(--red)">Likert dificultad</div>
+        <p class="ml2">Dificultad control stock</p>
+        <p class="ms">Máxima dificultad posible. → objetivo: ≤2/5</p>
+      </div>
+      <div class="mc mcb">
+        <div class="mn2" style="color:var(--accent)">5/5</div>
+        <div class="mu" style="color:var(--accent)">Likert tecnología</div>
+        <p class="ml2">Comodidad tecnológica</p>
+        <p class="ms">Muy cómodo. Permite interfaz con más funciones.</p>
+      </div>
+    </div>
+
+    <div class="ca ce">
+      ⚠️ <strong>Alerta de viabilidad:</strong> Roberto respondió <strong>"No pagaría nada"</strong> (P27) pero sí recomendaría el sistema sin dudar (P28). Este dato es crítico: hay intención de adopción pero no de pago. Requiere análisis de modelo de negocio antes del desarrollo.
+    </div>
+
+    <p class="sh">Perfil de usuario</p>
+    <div class="pc pca">
+      <div class="pav ava">RF</div>
+      <p class="pname">Roberto Fernández — Dueño</p>
+      <p class="prole">Perfil: acceso total · Comodidad tecnológica 5/5</p>
+      <div class="prows" style="display:grid;grid-template-columns:1fr 1fr;gap:.45rem .75rem">
+        <div class="prow"><span class="pkey">Dispositivo</span><span class="pval" style="color:var(--accent)">Celular smartphone — mobile-first obligatorio</span></div>
+        <div class="prow"><span class="pkey">Visión</span><span class="pval">Sin lentes · no le cuesta leer texto chico</span></div>
+        <div class="prow"><span class="pkey">Daltonismo</span><span class="pval">No — distingue bien los colores</span></div>
+        <div class="prow"><span class="pkey">Brillo</span><span class="pval">A veces molesta según el ambiente</span></div>
+        <div class="prow"><span class="pkey">Motricidad</span><span class="pval">Sin dificultad reportada</span></div>
+        <div class="prow"><span class="pkey">Acceso</span><span class="pval">Total: stock, ventas, canchas, reportes</span></div>
+      </div>
+    </div>
+
+    <div class="ca cw">
+      <strong>Empleados (perfil restringido):</strong> usan el sistema para carga de ingresos de canchas y ventas del kiosco. Entrevista pendiente — sin este paso, la interfaz del empleado no puede diseñarse.
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ 4. REQUERIMIENTOS FUNCIONALES ══ -->
+<div class="slide" id="s4">
+  <div class="topbar">
+    <span class="tl">E03 — Documento técnico</span>
+    <span class="tt">Requerimientos Funcionales (RF)</span>
+    <span class="tn">04 / 10</span>
+  </div>
+  <div class="sb">
+
+    <div class="ca ci2">
+      Cada RF describe <em>qué hace</em> el sistema. Deben poder trazarse a una respuesta concreta de la entrevista.
+    </div>
+
+    <div class="rflist">
+      <div class="rf"><span class="rfid">RF01</span><div><p class="rft">Registro de ventas con descuento automático de stock</p><p class="rfd">Al registrar una venta en el kiosco, el stock del producto se descuenta sin intervención manual. Origen: "carga automática" (P25) + 1–3 hs de control manual.</p></div><span class="badge balta">Alta</span></div>
+      <div class="rf"><span class="rfid">RF02</span><div><p class="rft">Vista de stock en tiempo real para el dueño</p><p class="rfd">Roberto puede ver desde el celular qué hay en el kiosco en cualquier momento, sin estar físicamente presente. Origen: "lo hacen los chicos que trabajan."</p></div><span class="badge balta">Alta</span></div>
+      <div class="rf"><span class="rfid">RF03</span><div><p class="rft">Alertas de stock mínimo por producto</p><p class="rfd">Notificación cuando un producto del kiosco llega al umbral configurable. Origen: más de 15 ventas perdidas / mes por falta de stock.</p></div><span class="badge balta">Alta</span></div>
+      <div class="rf"><span class="rfid">RF04</span><div><p class="rft">Alta de producto simplificada</p><p class="rfd">Agregar un producto con nombre, precio y stock inicial en pocos pasos desde el celular. Origen: "la carga de datos manual" es lo que más le cuesta (P24).</p></div><span class="badge balta">Alta</span></div>
+      <div class="rf"><span class="rfid">RF05</span><div><p class="rft">Carga automática al registrar compra <span class="badge bnew" style="font-size:.55rem;padding:.1rem .45rem">nuevo</span></p><p class="rfd">Al registrar una compra al proveedor, el stock se actualiza automáticamente. Origen respuesta directa P25: "carga automática."</p></div><span class="badge bmedia">Media</span></div>
+      <div class="rf"><span class="rfid">RF06</span><div><p class="rft">Dos perfiles con permisos diferenciados <span class="badge bnew" style="font-size:.55rem;padding:.1rem .45rem">nuevo</span></p><p class="rfd">Dueño: acceso total. Empleado: carga de ventas + ingreso de canchas. Sin precios de costo ni reportes. Origen: "hay cosas que solo yo debo ver."</p></div><span class="badge balta">Alta</span></div>
+      <div class="rf"><span class="rfid">RF07</span><div><p class="rft">Módulo de ingreso de canchas <span class="badge bnew" style="font-size:.55rem;padding:.1rem .45rem">nuevo</span></p><p class="rfd">Registrar reservas/alquileres de canchas por turno. El empleado carga los ingresos. El dueño ve el historial. Origen: "carga de ingreso de canchas" (P9).</p></div><span class="badge bmedia">Media</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ 5. RNF Y ALCANCE ══ -->
+<div class="slide" id="s5">
+  <div class="topbar">
+    <span class="tl">E03 — Alcance y restricciones</span>
+    <span class="tt">RNF y alcance del proyecto</span>
+    <span class="tn">05 / 10</span>
+  </div>
+  <div class="sb">
+
+    <p class="sh">Requerimientos No Funcionales (RNF) — <span style="font-weight:300;color:var(--txt2)">cómo lo hace</span></p>
+
+    <div class="rnfgrid">
+      <div class="rnf"><span class="rnfid">RNF-01</span><div><p class="rnft">Diseño mobile-first</p><p class="rnfd">Flujos críticos completables con una mano en pantalla de celular (360–430px). Roberto usa el celular en el local.</p><span class="rtag tplat">plataforma</span></div></div>
+      <div class="rnf"><span class="rnfid">RNF-02</span><div><p class="rnft">Fuente mínima 16px</p><p class="rnfd">Roberto no tiene problemas de visión ni hace zoom. Pero la interfaz es mobile y debe ser cómoda en exterior.</p><span class="rtag thci">HCI</span></div></div>
+      <div class="rnf"><span class="rnfid">RNF-03</span><div><p class="rnft">Contraste mínimo WCAG AA (4.5:1)</p><p class="rnfd">El brillo de pantalla a veces molesta según el ambiente. Modo oscuro optativo recomendado.</p><span class="rtag thci">HCI</span></div></div>
+      <div class="rnf"><span class="rnfid">RNF-04</span><div><p class="rnft">Aislamiento de datos entre perfiles</p><p class="rnfd">Empleado no accede a precios de costo ni reportes financieros. Control en servidor, no solo en frontend.</p><span class="rtag tseg">seguridad</span></div></div>
+      <div class="rnf"><span class="rnfid">RNF-05</span><div><p class="rnft">Flujos completables en ≤3 toques</p><p class="rnfd">Registrar una venta o un ingreso de cancha no puede requerir más de 3 pasos. Mobile + velocidad operativa.</p><span class="rtag tusab">usabilidad</span></div></div>
+      <div class="rnf"><span class="rnfid">RNF-06</span><div><p class="rnft">Sistema 100% online</p><p class="rnfd">WiFi estable confirmado. No requiere modo offline.</p><span class="rtag tcon">conectividad</span></div></div>
+    </div>
+
+    <p class="sh">Alcance del proyecto — <span style="font-weight:300;color:var(--txt2)">qué hacemos y qué NO</span></p>
+
+    <div class="scope2">
+      <div class="sccol">
+        <p class="scoh syes">✓ El sistema HARÁ</p>
+        <div class="si"><span class="sdot sdoty"></span>Gestión de stock del kiosco en tiempo real</div>
+        <div class="si"><span class="sdot sdoty"></span>Registro de ventas con descuento automático</div>
+        <div class="si"><span class="sdot sdoty"></span>Alertas de reposición por producto</div>
+        <div class="si"><span class="sdot sdoty"></span>Carga automática al registrar compra</div>
+        <div class="si"><span class="sdot sdoty"></span>Módulo de ingreso de canchas</div>
+        <div class="si"><span class="sdot sdoty"></span>Perfiles: Dueño y Empleado con permisos</div>
+        <div class="si"><span class="sdot sdoty"></span>Vista mobile-first para el dueño</div>
+      </div>
+      <div class="sccol">
+        <p class="scoh sno">✗ El sistema NO HARÁ</p>
+        <div class="si"><span class="sdot sdotn"></span>Facturación AFIP / emisión de facturas</div>
+        <div class="si"><span class="sdot sdotn"></span>Gestión de personal / sueldos</div>
+        <div class="si"><span class="sdot sdotn"></span>E-commerce o tienda online</div>
+        <div class="si"><span class="sdot sdotn"></span>Contabilidad general</div>
+        <div class="si"><span class="sdot sdotn"></span>Reservas online para clientes externos (v1)</div>
+        <div class="si"><span class="sdot sdotn"></span>Multi-sucursal</div>
+        <div class="si"><span class="sdot sdotn"></span>Modo offline (WiFi estable confirmado)</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ 6. VIABILIDAD COMERCIAL ══ -->
+<div class="slide" id="s6">
+  <div class="topbar">
+    <span class="tl">E01 — Bloque H · Diamante cierre</span>
+    <span class="tt">Viabilidad comercial — análisis crítico</span>
+    <span class="tn">06 / 10</span>
+  </div>
+  <div class="sb">
+
+    <div class="ca ce">
+      ⚠️ <strong>Dato crítico de viabilidad:</strong> Roberto respondió <strong>"No pagaría nada"</strong> a la pregunta de suscripción mensual. Este es el único entrevistado con esta respuesta. Requiere análisis antes de continuar.
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:.75rem">
+      <div class="viabrow">
+        <span class="viabico">🔎</span>
+        <div>
+          <p class="viabq">¿Conoce algún sistema de gestión de stock?</p>
+          <p class="viaba" style="color:var(--txt)">No conozco ninguno</p>
+          <p class="viabnote">Mercado virgen para este tipo de negocio. Igual que los otros entrevistados.</p>
+        </div>
+      </div>
+      <div class="viabrow" style="background:rgba(232,57,74,.05);padding:.75rem;border-radius:6px;border:1px solid rgba(232,57,74,.15)">
+        <span class="viabico">💳</span>
+        <div>
+          <p class="viabq">¿Estaría dispuesto a pagar una suscripción mensual?</p>
+          <p class="viaba" style="color:var(--red)">No pagaría nada</p>
+          <p class="viabnote" style="color:var(--txt2)">Respuesta única en el grupo. El problema existe y es severo (5/5 dificultad, +15 ventas perdidas) pero no hay disposición de pago.</p>
+        </div>
+      </div>
+      <div class="viabrow">
+        <span class="viabico">📣</span>
+        <div>
+          <p class="viabq">¿Lo recomendaría a otros si funcionara bien?</p>
+          <p class="viaba" style="color:var(--green)">Sí, sin dudarlo</p>
+          <p class="viabnote">Hay valor percibido alto: reconoce el problema y recomendaría la solución. El problema no es el producto, es el modelo de negocio.</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="sh">Interpretación del equipo</p>
+    <div class="col2">
+      <div class="ca cw">
+        <strong>Hipótesis:</strong> Roberto no está acostumbrado a pagar por software. La resistencia al pago no significa que no usaría el sistema — significa que el modelo de suscripción no es el correcto para este perfil.
+      </div>
+      <div class="ca ci2">
+        <strong>Acciones requeridas:</strong> Validar en entrevista 2 si aceptaría un modelo freemium, pago único o por uso. Investigar si otros negocios similares (canchas + kiosco) tienen el mismo comportamiento.
+      </div>
+    </div>
+
+    <div class="ca co">
+      ✓ <strong>Conclusión:</strong> El problema es real y severo. La solución tiene valor. El modelo de monetización debe rediseñarse antes de definir el alcance comercial del proyecto.
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ 7. OKRs ══ -->
+<div class="slide" id="s7">
+  <div class="topbar">
+    <span class="tl">E01–E03 — Metas medibles</span>
+    <span class="tt">OKRs del proyecto</span>
+    <span class="tn">07 / 10</span>
+  </div>
+  <div class="sb">
+
+    <div class="ca ci2">
+      <strong>Objectives &amp; Key Results.</strong> El Objetivo es la meta inspiradora. Los KR son métricas concretas con número. Sin número, no es un KR.
+    </div>
+
+    <div class="okrlist">
+      <div class="okr">
+        <div class="okrh">Objetivo 1 — Eliminar las pérdidas de venta del kiosco por falta de stock</div>
+        <div class="okrkrs">
+          <div class="okrkr"><span class="krl">KR 1</span>Reducir ventas perdidas de +15 a 0–2 por mes en los primeros 60 días de uso</div>
+          <div class="okrkr"><span class="krl">KR 2</span>100% de los productos del kiosco con stock mínimo configurado antes del lanzamiento</div>
+        </div>
+      </div>
+      <div class="okr">
+        <div class="okrh">Objetivo 2 — Hacer que el control de stock lleve minutos, no horas</div>
+        <div class="okrkrs">
+          <div class="okrkr"><span class="krl">KR 1</span>Reducir el tiempo de control de 1–3 horas a menos de 10 minutos</div>
+          <div class="okrkr"><span class="krl">KR 2</span>Dificultad percibida ≤2/5 en prueba de usuario posterior al prototipo</div>
+          <div class="okrkr"><span class="krl">KR 3</span>Registrar una venta en el kiosco en ≤3 toques desde la pantalla principal</div>
+        </div>
+      </div>
+      <div class="okr">
+        <div class="okrh">Objetivo 3 — Dar visibilidad al dueño sin que esté físicamente en el local</div>
+        <div class="okrkrs">
+          <div class="okrkr"><span class="krl">KR 1</span>Roberto puede ver el stock actual del kiosco desde el celular en ≤5 segundos</div>
+          <div class="okrkr"><span class="krl">KR 2</span>Roberto recibe alerta de stock bajo antes de que se agote el producto</div>
+        </div>
+      </div>
+      <div class="okr">
+        <div class="okrh">Objetivo 4 — Tecnología — Sistema accesible desde el celular en condiciones reales</div>
+        <div class="okrkrs">
+          <div class="okrkr"><span class="krl">KR 1</span>Flujos principales completables con una mano en pantalla de 390px</div>
+          <div class="okrkr"><span class="krl">KR 2</span>WCAG AA aprobada en modo claro y modo oscuro</div>
+          <div class="okrkr"><span class="krl">KR 3</span>Tiempo de carga &lt;2 segundos en red móvil (WiFi del local)</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ 8. EQUIPO ══ -->
+<div class="slide" id="s8">
+  <div class="topbar">
+    <span class="tl">Gestión — Roles del equipo</span>
+    <span class="tt">El equipo de trabajo</span>
+    <span class="tn">08 / 10</span>
+  </div>
+  <div class="sb">
+
+    <p class="sh">Equipo de desarrollo — 7mo Informática</p>
+    <div class="teamg">
+      <div class="tc"><div class="tav2">TS</div><p class="tname">Sosa, Tomás</p><p class="trole">Project Manager + Dev Frontend</p><p class="ttask">Gestión, GANTT, control de cambios, OKRs · interfaz mobile-first, mockups Figma</p></div>
+      <div class="tc"><div class="tav2">PG</div><p class="tname">Gómez, Patricio</p><p class="trole">Dev Backend</p><p class="ttask">API REST, lógica de negocio, sistema de permisos, alertas de stock</p></div>
+      <div class="tc"><div class="tav2">UL</div><p class="tname">Urquijo, Lautaro</p><p class="trole">Esp. Base de Datos + Infraestructura</p><p class="ttask">Modelo de datos, stock, ventas, canchas, aislamiento de perfiles, deployment</p></div>
+    </div>
+
+    <p class="sh" style="margin-top:.25rem">Partners — Otras modalidades</p>
+    <div class="teamg">
+      <div class="tc"><div class="tav2">FF</div><p class="tname">Apellido, Nombre</p><p class="trole">Modalidad ADO</p><p class="ttask">Documentación técnica, presupuesto, análisis económico</p></div>
+      <div class="tc"><div class="tav2">GG</div><p class="tname">Apellido, Nombre</p><p class="trole">Modalidad ADO</p><p class="ttask">Contratos, carpeta del proyecto, estimación de costos</p></div>
+      <div class="tc"><div class="tav2">HH</div><p class="tname">Apellido, Nombre</p><p class="trole">Modalidad Electro</p><p class="ttask">Hardware periférico, integración de componentes físicos</p></div>
+      <div class="tc"><div class="tav2">II</div><p class="tname">Apellido, Nombre</p><p class="trole">Modalidad Multi</p><p class="ttask">Diseño gráfico, identidad visual, tríptico, caja del producto</p></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ 9. CRONOGRAMA ══ -->
+<div class="slide" id="s9">
+  <div class="topbar">
+    <span class="tl">E01→E06 — Planificación temporal</span>
+    <span class="tt">Cronograma del proyecto 2026</span>
+    <span class="tn">09 / 10</span>
+  </div>
+  <div class="sb">
+
+    <div class="ca ci2">
+      Desde el análisis inicial en abril hasta la Expo en noviembre. Duración total: ~7 meses.
+    </div>
+
+    <div class="tl2">
+      <div class="tli"><span class="tlm">ABR</span><div class="tldw"><div class="tld done"></div></div><div><p class="tltag">E01 — Completado</p><p class="tltit">Análisis y validación</p><p class="tldesc">Entrevista con Roberto Fernández. Perfil de usuario, síntomas identificados, datos medibles relevados.</p></div></div>
+      <div class="tli"><span class="tlm">MAY</span><div class="tldw"><div class="tld act"></div></div><div><p class="tltag" style="color:var(--amber)">E01–E03 — En curso</p><p class="tltit">2da presentación + Requerimientos</p><p class="tldesc">RF, RNF, OKRs, alcance. Análisis de viabilidad comercial. Entrevista a empleado pendiente.</p></div></div>
+      <div class="tli"><span class="tlm">JUN</span><div class="tldw"><div class="tld fut"></div></div><div><p class="tltag">E03–E04</p><p class="tltit">Diseño y prototipo</p><p class="tldesc">Mockup Figma mobile-first + validación con Roberto. Flujos: venta, stock, ingreso canchas.</p></div></div>
+      <div class="tli"><span class="tlm">JUL–SEP</span><div class="tldw"><div class="tld fut"></div></div><div><p class="tltag">E05</p><p class="tltit">Desarrollo</p><p class="tldesc">Sprints iterativos. RF01–RF04 primero (alta prioridad), luego RF05–RF07.</p></div></div>
+      <div class="tli"><span class="tlm">OCT</span><div class="tldw"><div class="tld fut"></div></div><div><p class="tltag">E05</p><p class="tltit">Documentación y entrega</p><p class="tldesc">Manual de usuario, carpeta del proyecto, repositorio GitHub, landing page del producto.</p></div></div>
+      <div class="tli"><span class="tlm">NOV</span><div class="tldw"><div class="tld expo"></div></div><div><p class="tltag" style="color:var(--amber)">E06 — ⚡ EXPO</p><p class="tltit">Presentación final</p><p class="tldesc">Demo en vivo con producto funcional desplegado. Validación con cliente real.</p></div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ 10. PRÓXIMOS PASOS ══ -->
+<div class="slide" id="s10">
+  <div class="topbar">
+    <span class="tl">E01→E03 — Antes de programar</span>
+    <span class="tt">Próximos pasos</span>
+    <span class="tn">10 / 10</span>
+  </div>
+  <div class="sb">
+
+    <p class="sh">Pendientes inmediatos</p>
+    <div class="nextlist">
+      <div class="ni"><div class="nn">1</div><div><p class="ntit">Entrevistar al empleado que carga los ingresos de canchas</p><p class="ndesc">Completar el perfil del empleado. ¿Qué tareas hace exactamente? ¿Cómo registra hoy los ingresos? Sin este paso, el módulo de canchas y la interfaz del empleado no pueden diseñarse.</p></div></div>
+      <div class="ni"><div class="nn">2</div><div><p class="ntit">Resolver la viabilidad comercial antes de continuar</p><p class="ndesc">Roberto dijo "No pagaría nada." Antes de diseñar, el equipo debe validar: ¿acepta freemium? ¿pago único? ¿modelo diferente? Esta pregunta debe responderse en la 2ª entrevista.</p></div></div>
+      <div class="ni"><div class="nn">3</div><div><p class="ntit">Replicar la entrevista en 2–3 negocios similares</p><p class="ndesc">Validar que el problema no es exclusivo de este complejo. ¿Otros kioscos deportivos tienen el mismo problema de stock? ¿También se resistirían al pago?</p></div></div>
+      <div class="ni"><div class="nn">4</div><div><p class="ntit">Armar el mockup en Figma</p><p class="ndesc">Frame mobile 390×844px. Flujos obligatorios: registrar venta, ver stock, registrar ingreso de cancha. Modo oscuro opcional para uso en exterior con brillo.</p></div></div>
+      <div class="ni"><div class="nn">5</div><div><p class="ntit">Volver con Roberto a validar el prototipo</p><p class="ndesc"><strong>Antes de escribir una sola línea de código.</strong> Registrar el feedback como hito en el control de cambios (fecha, entrevistador, versión del formulario v2).</p></div></div>
+    </div>
+
+    <p class="sh" style="margin-top:.25rem">HCI — Lo que sabemos de Roberto</p>
+    <div class="hcig">
+      <div class="hcic"><div class="hciico">📱</div><p class="hcit">Celular smartphone</p><p class="hciv">Mobile-first obligatorio</p><p class="hcin">Frame 390×844px. Flujos con una mano.</p></div>
+      <div class="hcic"><div class="hciico">👁️</div><p class="hcit">Sin restricciones visuales</p><p class="hciv">No usa lentes · no zoom</p><p class="hcin">Sin presbicia ni daltonismo. Brillo a veces molesta → modo oscuro optativo.</p></div>
+      <div class="hcic"><div class="hciico">🚀</div><p class="hcit">Nivel tecnológico 5/5</p><p class="hciv">Muy cómodo</p><p class="hcin">Puede manejar interfaz con más funciones. No necesita onboarding extenso.</p></div>
+    </div>
+
+    <div class="ca co">
+      ✓ <strong>Regla de oro:</strong> el mockup tiene que estar validado por Roberto antes de la fase de programación. El feedback se registra como hito en el control de cambios.
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<div class="hint" id="hint">← → navegar · Esc inicio</div>
+
+<div class="bnav">
+  <div class="nbtns">
+    <button class="nbtn" id="btnPrev" onclick="go(-1)" disabled>← Anterior</button>
+    <button class="nbtn" id="btnNext" onclick="go(1)">Siguiente →</button>
+  </div>
+  <div class="pdots" id="dots"></div>
+  <span class="plabel" id="pageLabel">1 / 11</span>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+let cur = 0;
+const dotsEl = document.getElementById('dots');
+for (let i = 0; i < total; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+}
+function goTo(n) {
+  if (n < 0 || n >= total) return;
+  slides[cur].classList.remove('active');
+  slides[cur].classList.add('out-left');
+  setTimeout(() => slides[cur].classList.remove('out-left'), 300);
+  cur = n;
+  slides[cur].classList.add('active');
+  document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('active', i === cur));
+  document.getElementById('btnPrev').disabled = cur === 0;
+  document.getElementById('btnNext').disabled = cur === total - 1;
+  document.getElementById('pageLabel').textContent = (cur + 1) + ' / ' + total;
+}
+function go(dir) { goTo(cur + dir); }
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(-1);
+  if (e.key === 'Escape') goTo(0);
+});
+setTimeout(() => document.getElementById('hint').classList.add('hidden'), 4000);
+</script>
+</body>
+</html>
